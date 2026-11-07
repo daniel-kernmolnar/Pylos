@@ -3,13 +3,15 @@ package hu.pylos.model;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 public class BitboardTest {
     private Bitboard bitboard;
 
     @BeforeEach
     public void setUp() {
-        bitboard = new Bitboard();
+        this.bitboard = new Bitboard();
     }
 
     @Test
@@ -58,30 +60,18 @@ public class BitboardTest {
         Assertions.assertTrue(this.bitboard.isEmpty());
     }
 
-    @Test
-    public void shouldRejectBitsOutsideBitboardSize() {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.setBits(1 << 30));
+    @ParameterizedTest
+    @ValueSource(ints = {30, 31})
+    public void shouldRejectBitsOutsideBitboardSize(int bits) {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.setBits(1 << bits));
     }
 
-    @Test
-    public void shouldRejectNegativeIndex() {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.getBitAt(-1));
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.setBitAt(-1));
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.flipBitAt(-1));
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.clearBitAt(-1));
-    }
-
-    @Test
-    public void shouldRejectIndexAboveBitboardSize() {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.getBitAt(30));
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.setBitAt(30));
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.flipBitAt(30));
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.clearBitAt(30));
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 30, 31})
+    public void shouldRejectInvalidIndex(int index) {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.getBitAt(index));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.setBitAt(index));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.flipBitAt(index));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> this.bitboard.clearBitAt(index));
     }
 }

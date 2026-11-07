@@ -1,5 +1,7 @@
 package hu.pylos.model;
 
+import java.util.function.IntBinaryOperator;
+
 public class Bitboard {
     private int bits;
 
@@ -20,6 +22,41 @@ public class Bitboard {
     }
 
     /**
+     * Enum representing bit operations for the Bitboard class.
+     *
+     * author Dániel Kern-Molnár
+     */
+    public enum BitOperation {
+        GET     ((bits, mask) -> (bits & mask) == 0 ? 0 : 1),
+        SET     ((bits, mask) -> (bits | mask)),
+        FLIP    ((bits, mask) -> (bits ^ mask)),
+        CLEAR   ((bits, mask) -> (bits & ~mask));
+
+        private final IntBinaryOperator operator;
+
+        BitOperation(IntBinaryOperator operator) {
+            this.operator = operator;
+        }
+
+        public int apply(int bits, int mask) {
+            return operator.applyAsInt(bits, mask);
+        }
+    }
+
+    /**
+     * Executes a bit operation on the bitboard at the specified index.
+     *
+     * @param index the index of the bit to operate on
+     * @param operation the bit operation to perform
+     * @return the result of the bit operation (for GET operation)
+     * @author Dániel Kern-Molnár
+     */
+    public int executeBitOperation(int index, BitOperation operation) {
+        validateIndex(index);
+        return operation.apply(this.bits, 1 << index);
+    }
+
+    /**
      * Returns the value of the bit at the specified index (0 or 1).
      *
      * @param index the index of the bit to retrieve
@@ -27,11 +64,7 @@ public class Bitboard {
      * @author Dániel Kern-Molnár
      */
     public int getBitAt(int index) {
-        validateIndex(index);
-
-        int mask = 1 << index;
-
-        return (this.bits & mask) == 0 ? 0 : 1;
+        return executeBitOperation(index, BitOperation.GET);
     }
 
     /**
@@ -41,11 +74,7 @@ public class Bitboard {
      * @author Dániel Kern-Molnár
      */
     public void setBitAt(int index) {
-        validateIndex(index);
-
-        int mask = 1 << index;
-
-        this.bits |= mask;
+        this.bits = executeBitOperation(index, BitOperation.SET);
     }
 
     /**
@@ -55,11 +84,7 @@ public class Bitboard {
      * @author Dániel Kern-Molnár
      */
     public void flipBitAt(int index) {
-        validateIndex(index);
-
-        int mask = 1 << index;
-
-        this.bits ^= mask;
+        this.bits = executeBitOperation(index, BitOperation.FLIP);
     }
 
     /**
@@ -69,11 +94,7 @@ public class Bitboard {
      * @author Dániel Kern-Molnár
      */
     public void clearBitAt(int index) {
-        validateIndex(index);
-
-        int mask = 1 << index;
-
-        this.bits &= ~mask;
+        this.bits = executeBitOperation(index, BitOperation.CLEAR);
     }
 
     /**
@@ -86,6 +107,13 @@ public class Bitboard {
         return this.bits == 0;
     }
 
+    /**
+     * Validates that the index is within the valid range (0 to 29).
+     *
+     * @param index the index to validate
+     * @throws IllegalArgumentException if the index is out of range
+     * @author Dániel Kern-Molnár
+     */
     private void validateIndex(int index) {
         if (index < 0) {
             throw new IllegalArgumentException("Index must be non-negative.");
