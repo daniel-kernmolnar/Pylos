@@ -1,43 +1,76 @@
 package hu.pylos.model;
 
+import java.util.List;
 import java.util.ArrayList;
 
 public class Position {
-    final int lvl, row, col;
+    private final int lvl;
+    private final int row;
+    private final int col;
 
-    Status status;
+    private final List<Position> supportedBy;
+    private final List<Position> supporterOf;
 
-    final ArrayList<Position> supportedBy;
-    final ArrayList<Position> supporterOf;
+    private final List<Position> neighbours;
 
-    public enum Status {
-        EMPTY,
-        BLACK,
-        WHITE
-    }
+    private Player player;
 
-    Position(int lvl, int row, int col) {
+    public Position(int lvl, int row, int col) {
         this.lvl = lvl;
         this.row = row;
         this.col = col;
 
-        this.status = Status.EMPTY;
+        this.supportedBy = new ArrayList<>();
+        this.supporterOf = new ArrayList<>();
 
-        supportedBy = new ArrayList<>();
-        supporterOf = new ArrayList<>();
+        this.neighbours = new ArrayList<>();
+
+        this.player = null;
     }
 
-    public ArrayList<Position> supportedBy() {
-        return supportedBy;
+    public int lvl () {
+        return this.lvl;
     }
 
-    public ArrayList<Position> supporterOf() {
-        return supporterOf;
+    public int row () {
+        return this.row;
     }
 
-    boolean isSupported() {
-        for (Position position: supportedBy) {
-            if (position.status == Status.EMPTY) {
+    public int col () {
+        return this.col;
+    }
+
+    public List<Position> neighbours() {
+        return this.neighbours;
+    }
+
+    public List<Position> supportedBy() {
+        return this.supportedBy;
+    }
+
+    public List<Position> supporterOf() {
+        return this.supporterOf;
+    }
+
+    public Player getPlayer() {
+        return this.player;
+    }
+
+    public void setPlayer(Player player) {
+        this.player = player;
+    }
+
+    public boolean isEmpty() {
+        return this.player == null;
+    }
+
+    public boolean top() {
+        return this.lvl == 3;
+    }
+
+    public boolean isSupported() {
+        for (Position position: this.supportedBy) {
+            if (position.isEmpty()) {
                 return false;
             }
         }
@@ -45,9 +78,9 @@ public class Position {
         return true;
     }
 
-    boolean isSupporter() {
-        for (Position position: supporterOf) {
-            if (position.status != Status.EMPTY) {
+    public boolean isSupporter() {
+        for (Position position: this.supporterOf) {
+            if (!position.isEmpty()) {
                 return true;
             }
         }
