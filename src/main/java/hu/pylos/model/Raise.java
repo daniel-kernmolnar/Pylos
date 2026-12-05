@@ -9,23 +9,26 @@ public class Raise extends Move{
         this.sourcePosition = sourcePosition;
     }
 
+    @Override
     public void undo() {
         this.sourcePosition.setPlayer(this.player);
         this.targetPosition.setPlayer(null);
     }
 
+    @Override
     public void apply() {
         this.sourcePosition.setPlayer(null);
         this.targetPosition.setPlayer(this.player);
     }
 
+    @Override
     public boolean isValid() {
-        if (this.sourcePosition.isEmpty() ||
-                !this.targetPosition.isEmpty() ||
-                    this.sourcePosition.getPlayer() != this.player ||
-                        this.targetPosition.lvl() != this.sourcePosition.lvl() + 1 ||
-                            this.sourcePosition.isSupporter() ||
-                                !this.targetPosition.isSupported()) {
+        if (this.sourcePosition.isEmpty()
+                || !this.targetPosition.isEmpty()
+                || this.sourcePosition.getPlayer() != this.player
+                || this.targetPosition.lvl() != this.sourcePosition.lvl() + 1
+                || this.sourcePosition.isSupporter()
+                || !this.targetPosition.isSupported()) {
             return false;
         }
 

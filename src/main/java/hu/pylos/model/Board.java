@@ -5,6 +5,7 @@ import java.util.ArrayList;
 
 public class Board {
     protected static final int MAX_LVL_INDEX = 3;
+
     protected static final int[] MAX_ROW_INDEX_ON = {3, 2, 1, 0};
     protected static final int[] MAX_COL_INDEX_ON = {3, 2, 1, 0};
     protected static final int[] FIRST_INDEX_ON = {0, 16, 25, 29};
@@ -44,9 +45,9 @@ public class Board {
     }
 
     public Position getPositionAt(int lvl, int row, int col) {
-        if (lvl < 0 || lvl > MAX_LVL_INDEX ||
-                row < 0 || row > MAX_ROW_INDEX_ON[lvl] ||
-                    col < 0 || col > MAX_COL_INDEX_ON[lvl]) {
+        if (lvl < 0 || lvl > MAX_LVL_INDEX
+                || row < 0 || row > MAX_ROW_INDEX_ON[lvl]
+                || col < 0 || col > MAX_COL_INDEX_ON[lvl]) {
             return null;
         }
 

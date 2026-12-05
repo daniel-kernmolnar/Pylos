@@ -5,19 +5,22 @@ public class Remove extends Move {
         super(board, player, targetPosition);
     }
 
+    @Override
     public void undo() {
         this.targetPosition.setPlayer(this.player);
         this.player.setReserve(this.player.getReserve() - 1);
     }
 
+    @Override
     public void apply() {
         this.targetPosition.setPlayer(null);
         this.player.setReserve(this.player.getReserve() + 1);
     }
 
+    @Override
     public boolean isValid() {
-        return !this.targetPosition.isEmpty() &&
-                    this.targetPosition.getPlayer().equals(this.player) &&
-                        !this.targetPosition.isSupporter();
+        return !this.targetPosition.isEmpty()
+                && this.targetPosition.getPlayer().equals(this.player)
+                && !this.targetPosition.isSupporter();
     }
 }

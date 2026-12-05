@@ -1,38 +1,137 @@
 package hu.pylos.model;
 
+import java.awt.*;
+
 public class Game {
     private final Board board;
-    private final Player black;
-    private final Player white;
 
-    public Game(Board board, Player black, Player white) {
+    private final Player whitePlayer;
+    private final Player blackPlayer;
+
+    private Player currentPlayer;
+
+    private int removalsLeft;
+
+    public Game(Board board, Player firstPlayer, Player secondPlayer) {
         this.board = board;
-        this.black = black;
-        this.white = white;
+
+        this.whitePlayer = firstPlayer;
+        this.blackPlayer = secondPlayer;
+
+        this.currentPlayer = firstPlayer;
+
+        this.removalsLeft = 0;
+
+        this.blackPlayer.setColor(Color.BLACK);
+        this.whitePlayer.setColor(Color.WHITE);
     }
 
-    public void play() {
-        Player currentPlayer = this.black;
+    public Board board() {
+        return this.board;
+    }
 
-        while (!this.board.isFull() || currentPlayer.getReserve() != 0) {
-            Move move = new Set(this.board, currentPlayer, this.board.getPositionAt(0, 0, 0));
+    public Player currentPlayer() {
+        return this.currentPlayer;
+    }
 
-            if (move.isValid()) {
-                move.apply();
-                if (this.squareWasFormedBy(move)) {
-                    Remove remove = new Remove(this.board, currentPlayer, this.board.getPositionAt(0, 0, 0));
+    public int removalsLeft() {
+        return this.removalsLeft;
+    }
 
-                    remove.apply();
+    public Player getWhitePlayer() {
+        return this.whitePlayer;
+    }
 
-                    if (!remove.isValid()) {
-                        remove.undo();
-                        System.out.println("Remove failed.");
-                    }
+    public Player getBlackPlayer() {
+        return this.blackPlayer;
+    }
+
+    public boolean set(Position position) {
+        if (this.removalsLeft > 0) {
+            return false;
+        }
+
+        Move move = new Set(this.board, this.currentPlayer, position);
+
+        if (!move.isValid()) {
+            return false;
+        }
+
+        move.apply();
+
+        this.finishSetOrRaise(move);
+
+        return true;
+    }
+
+    public boolean raise(Position source, Position target) {
+        if (this.removalsLeft > 0) {
+            return false;
+        }
+
+        Move move = new Raise(this.board, this.currentPlayer, source, target);
+
+        if (!move.isValid()) {
+            return false;
+        }
+
+        move.apply();
+
+        this.finishSetOrRaise(move);
+
+        return true;
+    }
+
+    public boolean remove(Position position) {
+        if (this.removalsLeft == 0) {
+            return false;
+        }
+
+        Move move = new Remove(this.board, this.currentPlayer, position);
+
+        if (!move.isValid()) {
+            return false;
+        }
+
+        move.apply();
+
+        if (this.removalsLeft > 1) {
+            this.removalsLeft--;
+
+            for (Position candidate : this.board.positions()) {
+                if (new Remove(this.board, this.currentPlayer, candidate).isValid()) {
+                    return true;
                 }
-
-                currentPlayer = (currentPlayer == this.black) ? this.white : this.black;
             }
         }
+
+        this.finishRemove();
+
+        return true;
+    }
+
+    private void finishSetOrRaise(Move move) {
+        if (this.squareWasFormedBy(move)) {
+            for (Position position : this.board.positions()) {
+                if (new Remove(this.board, this.currentPlayer, position).isValid()) {
+                    this.removalsLeft = 2;
+
+                    return;
+                }
+            }
+        }
+
+        this.currentPlayer = (this.currentPlayer == this.whitePlayer) ? this.blackPlayer : this.whitePlayer;
+    }
+
+    public void finishRemove() {
+        if (this.removalsLeft == 0) {
+            return;
+        }
+
+        this.removalsLeft = 0;
+
+        this.currentPlayer = (this.currentPlayer == this.whitePlayer) ? this.blackPlayer : this.whitePlayer;
     }
 
     public boolean squareWasFormedBy(Move move) {

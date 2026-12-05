@@ -21,7 +21,7 @@ public class BoardTest {
     void bottomLevelPositionsAreSupportedWhenBoardIsCreated() {
         int level = 0;
 
-        for (int index = Board.FIRST_INDEX_ON[level]; index <= 15; index++) {
+        for (int index = Board.FIRST_INDEX_ON[level]; index <= Board.LAST_INDEX_ON[level]; index++) {
             Assertions.assertTrue(this.board.positions().get(index).isSupported());
         }
     }

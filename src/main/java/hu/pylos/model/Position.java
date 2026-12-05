@@ -11,8 +11,6 @@ public class Position {
     private final List<Position> supportedBy;
     private final List<Position> supporterOf;
 
-    private final List<Position> neighbours;
-
     private Player player;
 
     public Position(int lvl, int row, int col) {
@@ -22,8 +20,6 @@ public class Position {
 
         this.supportedBy = new ArrayList<>();
         this.supporterOf = new ArrayList<>();
-
-        this.neighbours = new ArrayList<>();
 
         this.player = null;
     }
@@ -38,10 +34,6 @@ public class Position {
 
     public int col () {
         return this.col;
-    }
-
-    public List<Position> neighbours() {
-        return this.neighbours;
     }
 
     public List<Position> supportedBy() {
@@ -62,10 +54,6 @@ public class Position {
 
     public boolean isEmpty() {
         return this.player == null;
-    }
-
-    public boolean top() {
-        return this.lvl == 3;
     }
 
     public boolean isSupported() {

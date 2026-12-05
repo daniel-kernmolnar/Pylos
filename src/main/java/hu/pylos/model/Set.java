@@ -5,16 +5,19 @@ public class Set extends Move {
         super(board, player, targetPosition);
     }
 
+    @Override
     public void undo() {
         targetPosition.setPlayer(null);
         this.player.setReserve(this.player.getReserve() + 1);
     }
 
+    @Override
     public void apply() {
         targetPosition.setPlayer(this.player);
         this.player.setReserve(this.player.getReserve() - 1);
     }
 
+    @Override
     public boolean isValid() {
         return targetPosition.isEmpty() && targetPosition.isSupported();
     }
