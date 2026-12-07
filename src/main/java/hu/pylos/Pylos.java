@@ -5,15 +5,17 @@ import hu.pylos.model.Board;
 import hu.pylos.model.Player;
 import hu.pylos.ui.GameFrame;
 
+import javax.swing.SwingUtilities;
+
 public class Pylos {
     public static void main(String[] args) {
-        Player white = new Player("Anna");
-        Player black = new Player("Bob");
+        SwingUtilities.invokeLater(() -> {
+            Player white = new Player("Világos");
+            Player black = new Player("Sötét");
 
-        Board board = new Board();
+            Game game = new Game(new Board(), white, black);
 
-        Game game = new Game(board, white, black);
-
-        new GameFrame(game);
+            new GameFrame(game);
+        });
     }
 }

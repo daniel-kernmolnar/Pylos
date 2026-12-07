@@ -16,7 +16,9 @@ public class StatusLabel extends JLabel {
 
         String turnText;
 
-        if (game.removalsLeft() > 0) {
+        if (game.winner() != null) {
+            turnText = "Játék vége! A győztes: " + game.winner().name();
+        } else if (game.canRemove()) {
             turnText = game.currentPlayer().name() + " négyzetet alkotott, visszavehet még legfeljebb "
                     + game.removalsLeft() + " golyót";
         } else {

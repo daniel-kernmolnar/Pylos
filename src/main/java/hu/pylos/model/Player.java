@@ -6,12 +6,17 @@ public class Player {
     private int reserve;
     private Color color;
 
-    private final String name;
+    private String name;
+    private boolean bot;
+
+    public Player(String name, boolean bot) {
+        this.reserve = 15;
+        this.name = name;
+        this.bot = bot;
+    }
 
     public Player(String name) {
-        this.reserve = 15;
-
-        this.name = name;
+        this(name, false);
     }
 
     public Color getColor() {
@@ -26,11 +31,27 @@ public class Player {
         return this.name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public boolean isBot() {
+        return this.bot;
+    }
+
+    public void setBot(boolean bot) {
+        this.bot = bot;
+    }
+
     public int getReserve() {
         return this.reserve;
     }
 
     public void setReserve(int reserve) {
         this.reserve = reserve;
+    }
+
+    public void resetReserve() {
+        this.reserve = 15;
     }
 }

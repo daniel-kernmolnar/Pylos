@@ -36,4 +36,28 @@ public class BoardTest {
             }
         }
     }
+
+    @Test
+    void getPositionAtReturnsValidPositionAndNullOutOfBounds() {
+        Position apex = this.board.getPositionAt(3, 0, 0);
+
+        Assertions.assertNotNull(apex);
+        Assertions.assertEquals(3, apex.lvl());
+
+        Assertions.assertNull(this.board.getPositionAt(-1, 0, 0));
+        Assertions.assertNull(this.board.getPositionAt(4, 0, 0));
+        Assertions.assertNull(this.board.getPositionAt(0, 4, 0));
+    }
+
+    @Test
+    void isFullReturnsTrueOnlyWhenAllPositionsOccupied() {
+        Assertions.assertFalse(this.board.isFull());
+
+        Player white = new Player("Világos");
+        for (Position pos : this.board.positions()) {
+            pos.setPlayer(white);
+        }
+
+        Assertions.assertTrue(this.board.isFull());
+    }
 }

@@ -20,18 +20,22 @@ public class BoardPanelPressListener extends MouseAdapter {
     public void mousePressed(MouseEvent event) {
         Position pressedPosition = this.boardPanel.positionAt(event.getX(), event.getY());
 
-        if (pressedPosition == null) {
+        if (pressedPosition == null || this.game.winner() != null || this.game.currentPlayer().isBot()) {
             return;
         }
 
         if (this.game.removalsLeft() > 0) {
             if (!this.game.remove(pressedPosition)) {
-                JOptionPane.showMessageDialog(this.boardPanel, "Csak saját, szabadon álló golyót vehetsz vissza.", "Érvénytelen visszavétel", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this.boardPanel, "Csak saját, szabadon álló golyót vehetsz vissza.", "Érvénytelen visszavétel.", JOptionPane.WARNING_MESSAGE);
 
                 return;
             }
 
             this.boardPanel.repaint();
+
+            if (this.game.winner() != null) {
+                JOptionPane.showMessageDialog(this.boardPanel, "Győztes: " + this.game.winner().name(), "Vége a játéknak.", JOptionPane.INFORMATION_MESSAGE);
+            }
 
             return;
         }
@@ -73,6 +77,12 @@ public class BoardPanelPressListener extends MouseAdapter {
         }
 
         this.boardPanel.setSelectedPosition(null);
+
+        this.boardPanel.repaint();
+
+        if (this.game.winner() != null) {
+            JOptionPane.showMessageDialog(this.boardPanel, "Győztes: " + this.game.winner().name(), "Vége a játéknak.", JOptionPane.INFORMATION_MESSAGE);
+        }
 
         this.boardPanel.repaint();
     }
