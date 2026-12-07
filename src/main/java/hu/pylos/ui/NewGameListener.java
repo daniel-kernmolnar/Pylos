@@ -49,14 +49,18 @@ public class NewGameListener implements ActionListener {
 
             PlayerNameDialog.Names names = PlayerNameDialog.ask(
                     this.boardPanel,
-                    this.game.getWhitePlayer().name(), this.game.getWhitePlayer().isBot(),
-                    this.game.getBlackPlayer().name(), this.game.getBlackPlayer().isBot());
+                    this.game.getWhitePlayer().getName(), this.game.getWhitePlayer().isBot(),
+                    this.game.getBlackPlayer().getName(), this.game.getBlackPlayer().isBot());
 
             if (names == null) {
                 return;
             }
 
-            this.game.newGame(names.white(), names.whiteBot(), names.black(), names.blackBot());
+            this.game.getWhitePlayer().setName(names.white());
+            this.game.getWhitePlayer().setBot(names.whiteBot());
+            this.game.getBlackPlayer().setName(names.black());
+            this.game.getBlackPlayer().setBot(names.blackBot());
+            this.game.newGame();
             this.boardPanel.setSelectedPosition(null);
             this.boardPanel.repaint();
             this.statusLabel.update(this.game);

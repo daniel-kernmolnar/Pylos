@@ -19,6 +19,10 @@ public class Set extends Move {
 
     @Override
     public boolean isValid() {
-        return targetPosition.isEmpty() && targetPosition.isSupported();
+        if (targetPosition.isEmpty() && targetPosition.isSupported()) {
+            return true;
+        }
+
+        return false;
     }
 }

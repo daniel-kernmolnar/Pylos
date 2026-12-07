@@ -3,13 +3,17 @@ package hu.pylos.model;
 public class GameResult {
     private final String whitePlayerName;
     private final String blackPlayerName;
+
     private final String winnerName;
+
     private final int turnsPlayed;
 
     public GameResult(String whitePlayerName, String blackPlayerName, String winnerName, int turnsPlayed) {
         this.whitePlayerName = whitePlayerName;
         this.blackPlayerName = blackPlayerName;
+
         this.winnerName = winnerName;
+
         this.turnsPlayed = turnsPlayed;
     }
 

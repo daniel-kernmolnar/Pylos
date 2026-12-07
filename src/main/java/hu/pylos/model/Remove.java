@@ -19,8 +19,12 @@ public class Remove extends Move {
 
     @Override
     public boolean isValid() {
-        return !this.targetPosition.isEmpty()
+        if (!this.targetPosition.isEmpty()
                 && this.targetPosition.getPlayer().equals(this.player)
-                && !this.targetPosition.isSupporter();
+                && !this.targetPosition.isSupporter()) {
+            return true;
+        }
+
+        return false;
     }
 }

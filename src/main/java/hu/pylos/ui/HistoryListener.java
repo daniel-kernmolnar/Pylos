@@ -24,21 +24,8 @@ public class HistoryListener implements ActionListener {
         this.botTurnRunner.stop();
         try {
             List<GameResult> results = this.game.completedGames();
-            String text = "";
 
-            if (results.isEmpty()) {
-                text = "Még nincs befejezett játék.";
-            } else {
-                for (int index = 0; index < results.size(); index++) {
-                    GameResult result = results.get(index);
-                    text += (index + 1) + ". "
-                            + result.whitePlayerName() + " vs. " + result.blackPlayerName()
-                            + " — Győztes: " + result.winnerName()
-                            + " — Körök: " + result.turnsPlayed() + "\n";
-                }
-            }
-
-            JTextArea textArea = new JTextArea(text);
+            JTextArea textArea = getTextArea(results);
             textArea.setEditable(false);
             textArea.setLineWrap(true);
             textArea.setWrapStyleWord(true);
@@ -50,5 +37,21 @@ public class HistoryListener implements ActionListener {
         } finally {
             this.botTurnRunner.startIfNeeded();
         }
+    }
+
+    private JTextArea getTextArea(List<GameResult> results) {
+        String text = "";
+
+        if (results.isEmpty()) {
+            text = "Még nincs befejezett játék.";
+        } else {
+            for (int index = 0; index < results.size(); index++) {
+                GameResult result = results.get(index);
+
+                text += (index + 1) + ". " + result.whitePlayerName() + " vs. " + result.blackPlayerName() + " — Győztes: " + result.winnerName() + " — Körök: " + result.turnsPlayed() + "\n";
+            }
+        }
+
+        return new JTextArea(text);
     }
 }

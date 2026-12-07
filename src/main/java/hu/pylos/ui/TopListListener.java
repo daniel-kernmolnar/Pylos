@@ -25,26 +25,33 @@ public class TopListListener implements ActionListener {
         try {
             List<GameResult> topGames = this.game.topGames();
 
-            String text = "";
+            JTextArea textArea = getTextArea(topGames);
 
-            if (topGames.isEmpty()) {
-                text = "Még nincs befejezett játék.";
-            } else {
-                for (int index = 0; index < topGames.size(); index++) {
-                    GameResult result = topGames.get(index);
-
-                    text += (index + 1) + ". " + result.winnerName() + " - " + result.turnsPlayed() + " kör (" + result.whitePlayerName() + " vs. " + result.blackPlayerName() + ")\n";
-                }
-            }
-
-            JTextArea textArea = new JTextArea(text);
-            textArea.setEditable(false);
             JScrollPane scrollPane = new JScrollPane(textArea);
             scrollPane.setPreferredSize(new java.awt.Dimension(500, 300));
-
             JOptionPane.showMessageDialog(this.parent, scrollPane, "Toplista", JOptionPane.PLAIN_MESSAGE);
         } finally {
             this.botTurnRunner.startIfNeeded();
         }
+    }
+
+    private JTextArea getTextArea(List<GameResult> topGames) {
+        String text = "";
+
+        if (topGames.isEmpty()) {
+            text = "Még nincs befejezett játék.";
+        } else {
+            for (int index = 0; index < topGames.size(); index++) {
+                GameResult result = topGames.get(index);
+
+                text += (index + 1) + ". " + result.winnerName() + " - " + result.turnsPlayed() + " kör (" + result.whitePlayerName() + " vs. " + result.blackPlayerName() + ")\n";
+            }
+        }
+
+        JTextArea textArea = new JTextArea(text);
+        textArea.setEditable(false);
+        textArea.setLineWrap(true);
+
+        return textArea;
     }
 }

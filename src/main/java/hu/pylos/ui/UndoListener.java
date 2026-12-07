@@ -7,17 +7,20 @@ import java.awt.event.ActionListener;
 
 public class UndoListener implements ActionListener {
     private final Game game;
+
     private final BoardPanel boardPanel;
     private final StatusLabel statusLabel;
     private final FinishRemoveButton finishRemoveButton;
+
     private final BotTurnRunner botTurnRunner;
 
-    public UndoListener(Game game, BoardPanel boardPanel, StatusLabel statusLabel,
-                        FinishRemoveButton finishRemoveButton, BotTurnRunner botTurnRunner) {
+    public UndoListener(Game game, BoardPanel boardPanel, StatusLabel statusLabel, FinishRemoveButton finishRemoveButton, BotTurnRunner botTurnRunner) {
         this.game = game;
+
         this.boardPanel = boardPanel;
         this.statusLabel = statusLabel;
         this.finishRemoveButton = finishRemoveButton;
+
         this.botTurnRunner = botTurnRunner;
     }
 

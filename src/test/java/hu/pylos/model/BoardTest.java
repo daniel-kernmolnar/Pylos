@@ -1,5 +1,6 @@
 package hu.pylos.model;
 
+import java.awt.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,7 +54,7 @@ public class BoardTest {
     void isFullReturnsTrueOnlyWhenAllPositionsOccupied() {
         Assertions.assertFalse(this.board.isFull());
 
-        Player white = new Player("Világos");
+        Player white = new Player(Color.WHITE, "Világos", false);
         for (Position pos : this.board.positions()) {
             pos.setPlayer(white);
         }

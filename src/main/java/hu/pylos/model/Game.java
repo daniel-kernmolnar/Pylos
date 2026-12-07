@@ -15,30 +15,22 @@ public class Game {
     private Player winner;
     private Player currentPlayer;
 
-    private int removalsLeft;
     private int turnsPlayed;
+    private int removalsLeft;
 
     private final List<HistoryEntry> moveHistory;
     private final List<GameResult> completedGames;
 
-    public Game(Board board, Player firstPlayer, Player secondPlayer) {
-        this.board = board;
+    public Game() {
+        this.board = new Board();
 
-        this.whitePlayer = firstPlayer;
-        this.blackPlayer = secondPlayer;
-
-        this.winner = null;
-        this.currentPlayer = firstPlayer;
-
-        this.turnsPlayed = 0;
-
-        this.removalsLeft = 0;
+        this.whitePlayer = new Player(Color.WHITE, "Világos", false);
+        this.blackPlayer = new Player(Color.BLACK, "Sötét", false);
 
         this.moveHistory = new ArrayList<>();
         this.completedGames = new ArrayList<>();
 
-        this.blackPlayer.setColor(Color.BLACK);
-        this.whitePlayer.setColor(Color.WHITE);
+        this.newGame();
     }
 
     public Board board() {
@@ -61,12 +53,28 @@ public class Game {
         return this.removalsLeft;
     }
 
+    public List<GameResult> completedGames() {
+        return this.completedGames;
+    }
+
+    public Player getWhitePlayer() {
+        return this.whitePlayer;
+    }
+
+    public Player getBlackPlayer() {
+        return this.blackPlayer;
+    }
+
     public boolean canUndo() {
         return !this.moveHistory.isEmpty();
     }
 
-    public List<GameResult> completedGames() {
-        return this.completedGames;
+    public boolean canRemove() {
+        return this.removalsLeft > 0 && this.hasRemovablePosition();
+    }
+
+    public boolean isInProgress() {
+        return this.winner == null && !this.moveHistory.isEmpty();
     }
 
     public List<GameResult> topGames() {
@@ -76,39 +84,38 @@ public class Game {
         return sortedGames.subList(0, Math.min(10, sortedGames.size()));
     }
 
-    public void newGame(String whiteName, boolean whiteBot, String blackName, boolean blackBot) {
+    public void newGame() {
         for (Position position : this.board.positions()) {
             position.setPlayer(null);
         }
 
-        this.whitePlayer.setName(whiteName);
-        this.whitePlayer.setBot(whiteBot);
-        this.blackPlayer.setName(blackName);
-        this.blackPlayer.setBot(blackBot);
         this.whitePlayer.resetReserve();
         this.blackPlayer.resetReserve();
-        this.currentPlayer = this.whitePlayer;
+
         this.winner = null;
-        this.removalsLeft = 0;
+        this.currentPlayer = this.whitePlayer;
+
         this.turnsPlayed = 0;
+        this.removalsLeft = 0;
+
         this.moveHistory.clear();
     }
 
     public boolean playRandomMove(Random random) {
-        List<Position> targets = new ArrayList<>();
+        List<Position> targetPositions = new ArrayList<>();
 
         if (this.currentPlayer.getReserve() > 0) {
             for (Position position : this.board.positions()) {
                 if (new Set(this.board, this.currentPlayer, position).isValid()) {
-                    targets.add(position);
+                    targetPositions.add(position);
                 }
             }
 
-            if (targets.isEmpty()) {
+            if (targetPositions.isEmpty()) {
                 return false;
             }
 
-            return this.set(targets.get(random.nextInt(targets.size())));
+            return this.set(targetPositions.get(random.nextInt(targetPositions.size())));
         }
 
         List<Position[]> raises = new ArrayList<>();
@@ -125,23 +132,10 @@ public class Game {
         }
 
         Position[] move = raises.get(random.nextInt(raises.size()));
-        return this.raise(move[0], move[1]);
-    }
+        Position source = move[0];
+        Position target = move[1];
 
-    public boolean isInProgress() {
-        return this.winner == null && !this.moveHistory.isEmpty();
-    }
-
-    public boolean canRemove() {
-        return this.removalsLeft > 0 && this.hasRemovablePosition();
-    }
-
-    public Player getWhitePlayer() {
-        return this.whitePlayer;
-    }
-
-    public Player getBlackPlayer() {
-        return this.blackPlayer;
+        return this.raise(source, target);
     }
 
     public boolean set(Position position) {
@@ -265,17 +259,20 @@ public class Game {
 
         boolean undoingFinishedGame = this.winner != null && previousState.winner == null;
 
+        if (undoingFinishedGame) {
+            this.completedGames.removeLast();
+        }
+
+
         if (previousState.move != null) {
             previousState.move.undo();
         }
 
-        this.currentPlayer = previousState.currentPlayer;
         this.winner = previousState.winner;
-        this.removalsLeft = previousState.removalsLeft;
+        this.currentPlayer = previousState.currentPlayer;
+
         this.turnsPlayed = previousState.turnsPlayed;
-        if (undoingFinishedGame) {
-            this.completedGames.removeLast();
-        }
+        this.removalsLeft = previousState.removalsLeft;
 
         return true;
     }
@@ -293,7 +290,7 @@ public class Game {
     private void finishGame(Player winner) {
         this.winner = winner;
 
-        this.completedGames.add(new GameResult(this.whitePlayer.name(), this.blackPlayer.name(), winner.name(), this.turnsPlayed));
+        this.completedGames.add(new GameResult(this.whitePlayer.getName(), this.blackPlayer.getName(), winner.getName(), this.turnsPlayed));
     }
 
     public void nextTurn() {
@@ -336,23 +333,25 @@ public class Game {
 
     private static class HistoryEntry {
         private final Move move;
-        private final Player currentPlayer;
-        private final Player winner;
-        private final int removalsLeft;
-        private final int turnsPlayed;
 
-        private HistoryEntry(Move move, Player currentPlayer, Player winner,
-                             int removalsLeft, int turnsPlayed) {
+        private final Player winner;
+        private final Player currentPlayer;
+
+        private final int turnsPlayed;
+        private final int removalsLeft;
+
+        private HistoryEntry(Move move, Player currentPlayer, Player winner, int removalsLeft, int turnsPlayed) {
             this.move = move;
-            this.currentPlayer = currentPlayer;
+
             this.winner = winner;
-            this.removalsLeft = removalsLeft;
+            this.currentPlayer = currentPlayer;
+
             this.turnsPlayed = turnsPlayed;
+            this.removalsLeft = removalsLeft;
         }
     }
 
-    public void loadState(String whiteName, boolean whiteBot, int whiteReserve, String blackName, boolean blackBot, int blackReserve, boolean whiteTurn, Boolean whiteWinner, int removalsLeft, int turnsPlayed, Boolean[] boardOwners) {
-        List<Position> positions = this.board.positions();
+    public void loadState(String whiteName, boolean whiteBot, int whiteReserve, String blackName, boolean blackBot, int blackReserve, boolean whiteTurn, Boolean whiteWinner, int removalsLeft, int turnsPlayed, Boolean[] boardOwners) {List<Position> positions = this.board.positions();
 
         for (int i = 0; i < positions.size(); i++) {
             Boolean isWhite = boardOwners[i];
@@ -363,12 +362,12 @@ public class Game {
             }
         }
 
-        this.whitePlayer.setName(whiteName);
         this.whitePlayer.setBot(whiteBot);
+        this.whitePlayer.setName(whiteName);
         this.whitePlayer.setReserve(whiteReserve);
 
-        this.blackPlayer.setName(blackName);
         this.blackPlayer.setBot(blackBot);
+        this.blackPlayer.setName(blackName);
         this.blackPlayer.setReserve(blackReserve);
 
         this.currentPlayer = whiteTurn ? this.whitePlayer : this.blackPlayer;
@@ -378,8 +377,9 @@ public class Game {
             this.winner = whiteWinner ? this.whitePlayer : this.blackPlayer;
         }
 
-        this.removalsLeft = removalsLeft;
         this.turnsPlayed = turnsPlayed;
+        this.removalsLeft = removalsLeft;
+
         this.moveHistory.clear();
     }
 }

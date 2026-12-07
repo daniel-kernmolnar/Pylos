@@ -12,10 +12,10 @@ public class GameTest {
 
     @BeforeEach
     void setUp() {
-        this.board = new Board();
-        this.white = new Player("Világos");
-        this.black = new Player("Sötét");
-        this.game = new Game(this.board, this.white, this.black);
+        this.game = new Game();
+        this.board = this.game.board();
+        this.white = this.game.getWhitePlayer();
+        this.black = this.game.getBlackPlayer();
     }
 
     @Test
@@ -95,14 +95,19 @@ public class GameTest {
     void newGameResetsBoardPlayersAndReserves() {
         this.game.set(this.board.getPositionAt(0, 0, 0));
 
-        this.game.newGame("Anna", false, "Bot", true);
+        this.white.setName("Anna");
+        this.white.setBot(false);
+        this.black.setName("Bot");
+        this.black.setBot(true);
+        this.game.newGame();
 
         Assertions.assertTrue(this.board.isEmpty());
-        Assertions.assertEquals("Anna", this.white.name());
-        Assertions.assertEquals("Bot", this.black.name());
+        Assertions.assertEquals("Anna", this.white.getName());
+        Assertions.assertEquals("Bot", this.black.getName());
         Assertions.assertTrue(this.black.isBot());
         Assertions.assertEquals(15, this.white.getReserve());
         Assertions.assertEquals(15, this.black.getReserve());
         Assertions.assertEquals(this.white, this.game.currentPlayer());
+        Assertions.assertFalse(this.game.canUndo());
     }
 }

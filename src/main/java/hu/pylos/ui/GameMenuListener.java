@@ -11,14 +11,14 @@ public class GameMenuListener implements MenuListener {
     private final JMenuItem undoMenuItem;
     private final BotTurnRunner botTurnRunner;
 
+    public GameMenuListener(BotTurnRunner botTurnRunner) {
+        this(null, null, botTurnRunner);
+    }
+
     public GameMenuListener(Game game, JMenuItem undoMenuItem, BotTurnRunner botTurnRunner) {
         this.game = game;
         this.undoMenuItem = undoMenuItem;
         this.botTurnRunner = botTurnRunner;
-    }
-
-    public GameMenuListener(BotTurnRunner botTurnRunner) {
-        this(null, null, botTurnRunner);
     }
 
     @Override

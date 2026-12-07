@@ -27,7 +27,7 @@ public class FinishRemoveListener extends MouseAdapter implements ActionListener
         this.finishRemoveButton.updateVisibility(this.game);
 
         if (this.game.winner() != null) {
-            JOptionPane.showMessageDialog(this.finishRemoveButton, "Győztes: " + this.game.winner().name(), "Vége a játéknak.", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this.finishRemoveButton, "Győztes: " + this.game.winner().getName(), "Vége a játéknak.", JOptionPane.INFORMATION_MESSAGE);
         }
     }
 

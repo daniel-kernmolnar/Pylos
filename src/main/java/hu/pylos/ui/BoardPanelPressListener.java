@@ -34,7 +34,7 @@ public class BoardPanelPressListener extends MouseAdapter {
             this.boardPanel.repaint();
 
             if (this.game.winner() != null) {
-                JOptionPane.showMessageDialog(this.boardPanel, "Győztes: " + this.game.winner().name(), "Vége a játéknak.", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this.boardPanel, "Győztes: " + this.game.winner().getName(), "Vége a játéknak.", JOptionPane.INFORMATION_MESSAGE);
             }
 
             return;
@@ -81,7 +81,7 @@ public class BoardPanelPressListener extends MouseAdapter {
         this.boardPanel.repaint();
 
         if (this.game.winner() != null) {
-            JOptionPane.showMessageDialog(this.boardPanel, "Győztes: " + this.game.winner().name(), "Vége a játéknak.", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this.boardPanel, "Győztes: " + this.game.winner().getName(), "Vége a játéknak.", JOptionPane.INFORMATION_MESSAGE);
         }
 
         this.boardPanel.repaint();

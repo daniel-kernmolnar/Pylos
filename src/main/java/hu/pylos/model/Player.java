@@ -5,18 +5,16 @@ import java.awt.*;
 public class Player {
     private int reserve;
     private Color color;
-
     private String name;
+
     private boolean bot;
 
-    public Player(String name, boolean bot) {
+    public Player(Color color, String name, boolean bot) {
+        this.color = color;
         this.reserve = 15;
         this.name = name;
-        this.bot = bot;
-    }
 
-    public Player(String name) {
-        this(name, false);
+        this.bot = bot;
     }
 
     public Color getColor() {
@@ -27,7 +25,7 @@ public class Player {
         this.color = color;
     }
 
-    public String name() {
+    public String getName() {
         return this.name;
     }
 
